@@ -1,0 +1,14 @@
+ArenaForge Studio V10 verification
+Published source commit: abbdfbad59dd22c2db5585e96aa1609cb48fa688
+Node.js 24.24.0; npm 11.21.3; Wrangler 4.92.0
+Source checked out from the original committed repository; production build rerun from an extracted source archive using existing installed locked dependencies. Fresh npm ci on another computer and Windows launcher execution were not tested.
+
+PASS npm run build
+PASS node tests.mjs: venue geometry, inventory, collision, round-trip, GLB, visibility, route geometry, stair and overlay, concurrent field merges, sun, camera and speaker studies, architectural and pedestrian conservation
+PASS node tests-v10.mjs: native DWG and DXF, editable wall conversion, IFC native meshes and GLB, multipage PDF extraction, CPU path tracer
+PASS local D1 migration
+PASS local Worker served V10 page and PDF/DWG/IFC assets
+PASS local HTTP API: create room, save and load updated revision, editor invitation/access, reserve and cancel seat
+
+Independent remote deployment is documented but not executed; a Cloudflare account and database UUID are required. No production database was copied.
+PASS all 152 tracked original source files matched the published Git commit byte-for-byte.
