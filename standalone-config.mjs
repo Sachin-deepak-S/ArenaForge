@@ -9,6 +9,8 @@ if (!['local','production'].includes(mode) || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(
 const config = JSON.parse(readFileSync(new URL('./dist/server/wrangler.json',import.meta.url),'utf8'));
 config.name = workerName;
 config.topLevelName = workerName;
+// Exact filenames (especially the Google verification HTML) must be served without URL rewriting.
+config.assets.html_handling = "none";
 const d1 = config.d1_databases.find(x => x.binding === 'DB');
 if (!d1) throw new Error('Expected the original DB binding');
 d1.migrations_dir = '../../drizzle';

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Sitemap: https://arenaforge-studio.sachindeepak4181-c1f.workers.dev/sitemap.xml

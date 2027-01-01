@@ -18,6 +18,32 @@ export function production(o,box,rail,M,point){
 }
 export function enrich(c,add,outer,h,seats,meshes){
  const o={...defaults,...c.studio},objects=c.objects.filter(v=>!c.hidden.includes(v.id)),boards=[]
+ if(o.logo&&Array.isArray(o.logo)&&o.logo.length===384){
+ let ink={},get=k=>ink[k]??=add('Sponsor '+k,k)
+ function panel(x,y,z,w,H,a,flat=false){
+ let sin=Math.sin(a),cos=Math.cos(a)
+ let q=(i,j)=>[x+(i/32-.5)*w*cos+(flat?(j/12-.5)*H*sin:0),y+(flat?0:(.5-j/12)*H),z-(i/32-.5)*w*sin+(flat?(j/12-.5)*H*cos:0)]
+ for(let j=0;j<12;j++)for(let i=0;i<32;i++){
+ let color=o.logo[j*32+i];if(!/^#[a-f0-9]{6}$/i.test(color))continue
+ get(color).face(q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j))
+ }
+ boards.push({x,y,z,a,w,H,flat})
+ }
+ if(o.board==='Centre circle'){
+ let radius=Math.min(c.width,c.length)*.12,mat=add('Centre badge','#111c2f')
+ for(let i=0;i<48;i++){let p=j=>[radius*Math.sin(j*Math.PI/24),.145,radius*Math.cos(j*Math.PI/24)];mat.face([0,.145,0],p(i),p(i+1))}
+ panel(0,.16,0,radius*1.8,radius*.75,0,true)
+ }else if(o.board==='Tunnel arches'){
+ for(let v of objects.filter(v=>['Entrance','Gateway','Tunnel'].includes(v.type)).slice(0,24)){
+ let a=v.rotation*Math.PI/180;panel(v.x+Math.sin(a)*(v.depth/2+.14),v.y+v.height*.86,v.z+Math.cos(a)*(v.depth/2+.14),v.width*.85,v.height*.22,a)}
+ }else {
+ let fascia=o.board==='Fascia',w=fascia?c.width+6:c.width-2,d=fascia?c.length+6:c.length-2
+ for(let i=0;i<16;i++){
+ let a=i*Math.PI/8,x=Math.sin(a)*w/2,z=Math.cos(a)*d/2
+ if(!['Oval','Circular'].includes(c.shape)){let k=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));x/=k;z/=k}
+ panel(x,fascia?Math.max(2,h*.53):.57,z,Math.min(w*.19,9),fascia?1.35:1,Math.atan2(-x,-z))
+ }}
+ }
  const sources=objects.filter(v=>o.coverage==='Speakers'?['Line array','Speaker','Suspended speakers'].includes(v.type):o.coverage==='Screens'?['Screen','Curved screen','Scoreboard'].includes(v.type):false)
  if(sources.length){
  let cone=add('Coverage guide','#6ddbc7')
@@ -46,5 +72,19 @@ export function enrich(c,add,outer,h,seats,meshes){
  s.glare=!s.shade&&sun.alt<25&&(-Math.sin(s.rotation)*sun.x-Math.cos(s.rotation)*sun.z)>Math.cos(25*Math.PI/180)
  if(s.glare)glare++})
  }}
- return {glare,shaded,boards:0,report:[]}
+ let camera=objects.find(v=>v.type==='Main gantry')||objects.find(v=>v.type.includes('camera'))
+ let report=[]
+ if(camera&&boards.length){
+ let p={x:camera.x,y:camera.y+camera.height-.2,z:camera.z,id:'camera'},a=camera.rotation*Math.PI/180
+ let check=meshes.filter(m=>m.name!==camera.name&&!m.name.startsWith('Sponsor ')&&m.name!=='Roof shadow study')
+ let targets=boards.map(b=>[b.x,b.y,b.z])
+ let clear=analyse({meshes:check,seats:[p],eye:0,targets,individual:true})[0]
+ report=boards.map((b,i)=>{
+ let dx=b.x-p.x,dy=b.y-p.y,dz=b.z-p.z,d=Math.hypot(dx,dy,dz)||1
+ let within=(dx*Math.sin(a)+dz*Math.cos(a))/d>Math.cos(Math.PI/4)
+ let face=b.flat?-dy/d:-(dx*Math.sin(b.a)+dz*Math.cos(b.a))/d
+ return {id:i+1,distance:Math.round(d),visible:!!(clear[i]&&within&&face>0),pixels:clear[i]&&within?Math.round(960*b.w*Math.max(0,face)/d):0}
+ })
+ }
+ return {glare,shaded,boards:boards.length,report}
 }

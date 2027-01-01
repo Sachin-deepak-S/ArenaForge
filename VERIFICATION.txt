@@ -1,14 +1,16 @@
-ArenaForge Studio V10 verification
-Published source commit: abbdfbad59dd22c2db5585e96aa1609cb48fa688
-Node.js 24.24.0; npm 11.21.3; Wrangler 4.92.0
-Source checked out from the original committed repository; production build rerun from an extracted source archive using existing installed locked dependencies. Fresh npm ci on another computer and Windows launcher execution were not tested.
+ArenaForge Studio V11 verification — 1 January 2027
+Base: actual ArenaForge Studio V10 source archive, reconciled to GitHub commit e800751413f68f7809d2456bf3ceaceefcc4726e (tree ab12a8944a0139071c7fd2709d5c1e2ccb32853c) (Sachin-deepak-S/ArenaForge). No recreated editor or demo replacement. The current GitHub version had removed sponsor rendering/reporting; restored the original V10 sponsor functionality because the existing regression test and prior project requirements expect it. No private project/database data, credentials, dependency installations or local runtime state packaged.
 
-PASS npm run build
-PASS node tests.mjs: venue geometry, inventory, collision, round-trip, GLB, visibility, route geometry, stair and overlay, concurrent field merges, sun, camera and speaker studies, architectural and pedestrian conservation
-PASS node tests-v10.mjs: native DWG and DXF, editable wall conversion, IFC native meshes and GLB, multipage PDF extraction, CPU path tracer
-PASS local D1 migration
-PASS local Worker served V10 page and PDF/DWG/IFC assets
-PASS local HTTP API: create room, save and load updated revision, editor invitation/access, reserve and cancel seat
+PASS npm ci (locked dependencies freshly installed)
+PASS npm run build (complete Vinext/Cloudflare production build, final build)
+PASS npx tsc --noEmit (TypeScript check)
+PASS node --check public/app.js, public/cad-import.js, public/pdf-cad.js, public/launch.js
+PASS node tests.mjs: all ten presets, geometry, seat inventory, collisions, GLB, sampled visibility, stair/route geometry, merge, solar and sponsor report, speaker coverage, architecture and pedestrian conservation.
+PASS node tests-v10.mjs: native DWG/DXF and IFC, editable conversion, multipage PDF vector extraction, GLB and CPU path-tracer.
+PASS local Wrangler D1 migrations 0000 and 0001.
+PASS node scripts/test-worker.mjs: real production bundle dispatched inside Miniflare with temporary D1; all eight public pages, studio, feedback admin page, robots, sitemap, static CAD assets; custom 404; Google HTML exact contents and HTTP 200; HSTS and HTTP->HTTPS redirect on workers.dev; private API cache controls, room access roles, invite, revoke, revision conflicts, previous revision, events, reservations, malformed and oversized JSON, cross-origin rejection, hashed access keys; actual persisted feedback, authenticated moderation/deletion and D1 rate limiting (429 with Retry-After); valid PDF/DWG/DXF/IFC signature checks and rejection of invalid/empty input.
+PASS generated homepage WebP via ArenaForge's CPU path tracer, compressed and included in source and dist.
+PASS Google verification HTML byte-for-byte equal to current user attachment, renamed to the required exact filename.
+PASS archive integrity verified with Python ZIP CRC check and exact source/build verification file comparison.
 
-Independent remote deployment is documented but not executed; a Cloudflare account and database UUID are required. No production database was copied.
-PASS all 152 tracked original source files matched the published Git commit byte-for-byte.
+LIMITATIONS: Browser executable unavailable in the test execution environment, so interactive browser/mobile viewport, WebGL context-loss, IndexedDB checkpoint UI and graphical visual QA could not be exercised in a real browser in this turn. Responsive CSS and JavaScript are implemented; run the included local launcher and test with your own phone/browser before remote deployment. The local Wrangler dev command encountered an environment-only network-interface enumeration error; direct Miniflare tests ran the same compiled Worker and D1 successfully. Windows launcher and remote Cloudflare deployment were not executed. Real domain TLS certificate, production feedback and Google Search Console account verification must be checked after deployment by the site owner. Free-plan quotas apply; conceptual engineering studies are not certified. Privacy/terms are drafts to review before public launch. No paid service or external paid conversion model included.

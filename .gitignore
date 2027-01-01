@@ -45,3 +45,6 @@ yarn-error.log*
 .DS_Store
 
 /public/cad-vendor/
+
+# Private backup dumps
+*private-backup*.sql
