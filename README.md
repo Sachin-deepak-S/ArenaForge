@@ -1,8 +1,18 @@
-# ArenaForge Studio V10
+# ArenaForge Studio V11
 
 Design a 3D stadium or event venue in your browser, take a seat in the stands, and compare how layout changes affect the view.
 
-**[Open the live studio](https://arenaforge-studio.sachindeepak4181-c1f.workers.dev/)** · [Studio guide](STUDIO.md) · [Setup and deployment](START-HERE.md) · [Report an issue](https://github.com/Sachin-deepak-S/ArenaForge/issues)
+**[ArenaForge website](https://arenaforge-studio.sachindeepak4181-c1f.workers.dev/)** · [Studio guide](STUDIO.md) · [Setup and deployment](START-HERE.md) · [Report an issue](https://github.com/Sachin-deepak-S/ArenaForge/issues)
+
+
+
+## V11 launch upgrade
+
+V11 preserves the original V10 stadium editor and CAD/BIM engines. It adds a professional public site with features, user documentation, about/contact, privacy/terms, and a persistent feedback and bug-reporting system. The editor moves to `/studio`, with legacy room links preserved. The release includes the exact Google Search Console ownership file, sitemap, crawlable metadata, responsive page layouts, loading/error states and a real HTTP 404.
+
+Cloud API updates include D1-backed rate limiting, bounded JSON validation, same-origin restrictions, role checks, hashed capabilities, a private feedback inbox, CAD file-signature validation and versioned local recovery. V11 restores the sponsor branding tools from V10 and use the existing WebGL or software rendering path.
+
+**Existing Cloudflare deployment:** reuse the current DB UUID and Worker name; backup and migrate before deploying. Follow [START-HERE.md](START-HERE.md). Create the private `FEEDBACK_ADMIN_TOKEN` Worker secret after deployment to access the inbox. Do not commit any database export or secret.
 
 ## Try a seat-view comparison
 
@@ -28,7 +38,7 @@ A sightline score measures the share of sampled rays that reach their targets. A
 
 ## Run locally
 
-Use **Node.js 24** with npm, Git and a browser with WebGL 2. The package declares Node.js 22.13.0 as the minimum. Run the following commands in a terminal.
+Use **Node.js 24** with npm, Git and a modern browser (WebGL 2 preferred; software fallback provided). The package declares Node.js 22.13.0 as the minimum. Run the following commands in a terminal.
 
 ```bash
 git clone https://github.com/Sachin-deepak-S/ArenaForge.git
@@ -54,6 +64,7 @@ For a faster editing cycle, run `npm ci` followed by `npm run dev`. Use the laun
 | `node tests.mjs` | Run the studio regression checks. |
 | `node tests-v10.mjs` | Run the V10 checks, including CAD and PDF imports. |
 | `npm run build` | Generate the production build. |
+| `node scripts/test-worker.mjs` | Test production Worker routes, D1 permissions, feedback and security. |
 
 ## Project files and cloud rooms
 
@@ -65,7 +76,7 @@ Keep the owner link private. Anyone with a room link can use the permissions it 
 
 | Entry point | Responsibility |
 | --- | --- |
-| [app/route.ts](app/route.ts) and [public/app.js](public/app.js) | HTML entry point and browser editor |
+| [lib/launch-pages.ts](lib/launch-pages.ts), [app/studio/route.ts](app/studio/route.ts) and [public/app.js](public/app.js) | Public website, editor entry point and browser editor |
 | [engine.js](public/engine.js) and [renderer.js](public/renderer.js) | Procedural geometry and WebGL 2 rendering |
 | [sight.js](public/sight.js) and [routes.js](public/routes.js) | Visibility studies and walkthrough paths |
 | [cad-import.js](public/cad-import.js) and [pdf-cad.js](public/pdf-cad.js) | Drawing import and PDF processing |

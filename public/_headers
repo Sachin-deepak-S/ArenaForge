@@ -1,0 +1,16 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+/cad-vendor/*
+  Cache-Control: public, max-age=86400
+/venue-preview.webp
+  Cache-Control: public, max-age=86400
+/launch.css
+  Cache-Control: public, max-age=3600
+/launch.js
+  Cache-Control: public, max-age=3600
+/google52a4ef179d6a5cea.html
+  Cache-Control: no-cache

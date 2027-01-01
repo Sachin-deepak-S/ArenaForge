@@ -26,8 +26,10 @@ export function pdfVectorPaths(list,OPS,viewport){
 }
 export async function loadPDF(data){
  const pdf=await import('./cad-vendor/pdf/pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=new URL('./cad-vendor/pdf/pdf.worker.min.mjs',import.meta.url).href;
- let doc=await pdf.getDocument({data:new Uint8Array(data),isEvalSupported:false,cMapUrl:new URL('./cad-vendor/pdf/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('./cad-vendor/pdf/standard_fonts/',import.meta.url).href,useSystemFonts:true,disableFontFace:false}).promise;
- return {doc,OPS:pdf.OPS}
+ const task=pdf.getDocument({data:new Uint8Array(data),isEvalSupported:false,maxImageSize:16000000,cMapUrl:new URL('./cad-vendor/pdf/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('./cad-vendor/pdf/standard_fonts/',import.meta.url).href,useSystemFonts:true,disableFontFace:false});
+ let timer;
+ try{const doc=await Promise.race([task.promise,new Promise((_,reject)=>{timer=setTimeout(()=>{task.destroy().catch(()=>{});reject(Error('PDF import timed out. Split the file into smaller pages.'))},120000)})]);return {doc,OPS:pdf.OPS}}
+ finally{clearTimeout(timer)}
 }
 export async function readPDFPage(handle,n){
  let page=await handle.doc.getPage(n),v0=page.getViewport({scale:1}),k=Math.min(2.5,1800/Math.max(v0.width,v0.height)),viewport=page.getViewport({scale:k}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);let ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);await page.render({canvasContext:ctx,viewport,background:'#fff'}).promise;let paths=[];try{paths=pdfVectorPaths(await page.getOperatorList(),handle.OPS,viewport)}catch(e){console.warn('Vector extraction failed; using image',e)}

@@ -1,15 +1,16 @@
+import {studioGuard,errorResponse} from '../../../lib/security'
 import {env} from 'cloudflare:workers'
 const hash=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,'0')).join('')
 const send=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const listeners=new Map<string,Set<()=>void>>()
 function publish(id:string){for(const wake of listeners.get(id)||[])wake()}
 export async function POST(req:Request){
+ try{return await handle(req)}catch(e){return errorResponse(e)}
+}
+async function handle(req:Request){
  const db=env.DB!
  const fail=(error:string,status=400)=>send({error},status)
- if(req.headers.get('content-type')!=='application/json')return fail('JSON required')
- const raw=await req.text()
- if(raw.length>1600000)return fail('Use JSON export for this large project',413)
- const {op,id,key,rev,body,seat,receipt,inventory,name}=JSON.parse(raw)
+ const {op,id,key,rev,body,seat,receipt,inventory,name}=await studioGuard(db,req)
  const sql=(q:string,...a:unknown[])=>db.prepare(q).bind(...a)
  if(['tickets','book','cancel'].includes(op)){
   const event=await sql('SELECT name,inventory FROM events WHERE id=? AND live=1',id).first<any>()
@@ -23,7 +24,6 @@ export async function POST(req:Request){
  }
  if(typeof key!=='string'||key.length<32)return fail('Key required',403)
  const digest=await hash(key)
- if(['create','save'].includes(op)&&(!body?.id||typeof body.name!=='string'||new TextEncoder().encode(raw).length>750000))return fail('Cloud layouts are limited to 750 KB. Export JSON for larger projects.',413)
  if(op==='create'){
   const room=crypto.randomUUID()
   await sql('INSERT INTO rooms(id,owner,rev,body,stamp) VALUES(?,?,1,?,?)',room,digest,JSON.stringify(body),Date.now()).run()
@@ -62,7 +62,7 @@ export async function POST(req:Request){
  if(op==='load'||op==='previous'){
   if(op==='load'&&rev===r.rev)return send({rev,role})
   if(op==='previous'&&role!=='owner')return fail('Owner only',403)
-  const row=await sql('SELECT rev,'+(op==='load'?'body':'previous')+' AS doc FROM rooms WHERE id=?',id).first<any>()
+  const row=await sql('SELECT rev,'+(op==='load'?'body':'previous')+' AS doc FROM rooms WHERE id=? AND (owner=? OR editor=? OR viewer=?)',id,digest,digest,digest).first<any>()
   if(!row?.doc)return fail('No previous revision')
   return send({rev:row.rev,role,body:JSON.parse(row.doc)})
  }
